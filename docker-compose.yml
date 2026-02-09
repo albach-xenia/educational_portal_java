@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: education_postgres
+    environment:
+      POSTGRES_DB: education_db
+      POSTGRES_USER: education_user
+      POSTGRES_PASSWORD: education_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U education_user -d education_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: education_portal
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/education_db
+      SPRING_DATASOURCE_USERNAME: education_user
+      SPRING_DATASOURCE_PASSWORD: education_pass
+
+volumes:
+  postgres_data:

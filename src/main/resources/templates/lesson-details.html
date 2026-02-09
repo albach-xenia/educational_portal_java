@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${lesson.title}">Урок</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: #2c3e50; color: white; padding: 1rem 0; margin-bottom: 2rem; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: white; text-decoration: none; margin: 0 15px; }
+        .card { background: white; padding: 30px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .btn-warning { background: #f39c12; }
+        .btn-warning:hover { background: #e67e22; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        h1 { margin-bottom: 20px; }
+        .content { line-height: 1.8; margin-top: 20px; white-space: pre-wrap; }
+        .action-buttons { margin-top: 20px; display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div>
+                    <a th:href="@{/courses/{id}(id=${course.id})}">← Назад к курсу</a>
+                </div>
+                <div>
+                    <span th:text="${user.username}"></span>
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn" style="background: #e74c3c; border: none; cursor: pointer;">Выход</button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <div class="card">
+            <h1 th:text="${lesson.title}">Название урока</h1>
+            <div class="content" th:text="${lesson.content}">Содержание урока</div>
+            <div th:if="${isTeacher}" class="action-buttons">
+                <a th:href="@{/lessons/{id}/edit(id=${lesson.id})}" class="btn btn-warning">Редактировать</a>
+                <form th:action="@{/lessons/{id}/delete(id=${lesson.id})}" method="post" style="display: inline;"
+                      onsubmit="return confirm('Вы уверены, что хотите удалить этот урок?');">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: #2c3e50; color: white; padding: 1rem 0; margin-bottom: 2rem; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: white; text-decoration: none; margin: 0 15px; }
+        nav a:hover { text-decoration: underline; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #229954; }
+        .btn-danger { background: #e74c3c; }
+        .card { background: white; padding: 30px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; max-width: 400px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .error { color: #e74c3c; margin-top: 5px; }
+        .success { color: #27ae60; margin-top: 10px; }
+        .info-row { display: flex; padding: 10px 0; border-bottom: 1px solid #ecf0f1; }
+        .info-label { font-weight: bold; width: 150px; color: #7f8c8d; }
+        .info-value { flex: 1; }
+        .role-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; }
+        .role-student { background: #3498db; color: white; }
+        .role-teacher { background: #9b59b6; color: white; }
+        .course-list { margin-top: 20px; }
+        .course-item { padding: 10px; margin: 5px 0; background: #ecf0f1; border-radius: 4px; }
+        .course-item a { text-decoration: none; color: #2c3e50; }
+        .course-item a:hover { color: #3498db; }
+        h1 { margin-bottom: 20px; }
+        h2 { margin: 30px 0 15px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div>
+                    <a th:href="@{/}">Главная</a>
+                    <a th:href="@{/courses}">Курсы</a>
+                    <a th:href="@{/profile}">Профиль</a>
+                </div>
+                <div class="user-info">
+                    <span sec:authentication="name"></span>
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">Выход</button>
+                    </form>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <h1>Профиль</h1>
+
+        <div class="card">
+            <h2>Информация о пользователе</h2>
+            <div class="info-row">
+                <div class="info-label">Имя пользователя:</div>
+                <div class="info-value" th:text="${user.username}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" th:text="${user.email}"></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Роль:</div>
+                <div class="info-value">
+                    <span th:if="${user.role == T(com.education.portal.model.User.Role).STUDENT}" 
+                          class="role-badge role-student">Студент</span>
+                    <span th:if="${user.role == T(com.education.portal.model.User.Role).TEACHER}" 
+                          class="role-badge role-teacher">Преподаватель</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Изменить email</h2>
+            <form th:action="@{/profile/update-email}" method="post">
+                <div class="form-group">
+                    <label>Новый email</label>
+                    <input type="email" name="email" th:value="${user.email}" required>
+                </div>
+                <button type="submit" class="btn">Сохранить</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Изменить пароль</h2>
+            <div th:if="${param.passwordUpdated}" class="success">Пароль успешно изменен</div>
+            <div th:if="${passwordError}" class="error" th:text="${passwordError}"></div>
+            <form th:action="@{/profile/update-password}" method="post">
+                <div class="form-group">
+                    <label>Текущий пароль</label>
+                    <input type="password" name="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Новый пароль</label>
+                    <input type="password" name="newPassword" required>
+                </div>
+                <button type="submit" class="btn">Изменить пароль</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 th:text="${user.role == T(com.education.portal.model.User.Role).TEACHER ? 'Мои курсы (преподаватель)' : 'Мои курсы'}">Мои курсы</h2>
+            <div th:if="${courses.isEmpty()}" style="color: #7f8c8d; padding: 20px;">
+                <p>У вас пока нет курсов</p>
+            </div>
+            <div th:if="${!courses.isEmpty()}" class="course-list">
+                <div th:each="course : ${courses}" class="course-item">
+                    <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.title}">Название курса</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${user.role == T(com.education.portal.model.User.Role).STUDENT}" class="card">
+            <h2>Мои оценки</h2>
+            <div th:if="${grades != null && !grades.isEmpty()}">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <thead>
+                        <tr style="background: #ecf0f1;">
+                            <th style="padding: 10px; text-align: left;">Курс</th>
+                            <th style="padding: 10px; text-align: left;">Задание</th>
+                            <th style="padding: 10px; text-align: left;">Оценка</th>
+                            <th style="padding: 10px; text-align: left;">Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="grade : ${grades}">
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;" th:text="${grade.course.title}"></td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;" th:text="${grade.assignmentName}"></td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">
+                                <span style="font-weight: bold; font-size: 1.1em;"
+                                      th:style="${grade.score >= 90} ? 'color: #27ae60;' : (${grade.score >= 75} ? 'color: #3498db;' : (${grade.score >= 60} ? 'color: #f39c12;' : 'color: #e74c3c;'))"
+                                      th:text="${grade.score}"></span>
+                            </td>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;" th:text="${grade.comment}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 15px;">
+                    <a th:href="@{/grades/student/{id}(id=${user.id})}" class="btn">Все оценки</a>
+                </div>
+            </div>
+            <div th:if="${grades == null || grades.isEmpty()}" style="color: #7f8c8d; padding: 20px;">
+                <p>Оценки пока не выставлены</p>
+                <div style="margin-top: 15px;">
+                    <a th:href="@{/grades/student/{id}(id=${user.id})}" class="btn">Просмотр оценок</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
